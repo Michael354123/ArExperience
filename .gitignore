@@ -55,8 +55,9 @@ sysinfo.txt
 Assets/Firebase/Plugins/x86_64/
 Assets/Firebase/Plugins/x86/
 
-# Large Vuforia tgz (installed via Packages/manifest.json reference)
+# Large Vuforia tgz
 Assets/Editor/Migration/com.ptc.vuforia.engine-11.4.4.tgz
+Packages/com.ptc.vuforia.engine-11.4.4.tgz
 
 # Builds
 *.apk
