@@ -51,6 +51,13 @@ ExportedObj/
 # Unity3D generated file on crash reports
 sysinfo.txt
 
+# Large Firebase native plugins
+Assets/Firebase/Plugins/x86_64/
+Assets/Firebase/Plugins/x86/
+
+# Large Vuforia tgz (installed via Packages/manifest.json reference)
+Assets/Editor/Migration/com.ptc.vuforia.engine-11.4.4.tgz
+
 # Builds
 *.apk
 *.aab
