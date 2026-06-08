@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"C:\\\\materias\\\\realidad\\\\ArExperience\" -Recurse -Force)",
+      "Bash(Select-Object -Property FullName, PSIsContainer)",
+      "Bash(Sort-Object FullName)",
+      "Bash(Select-Object -First 500)",
+      "PowerShell(head -20)",
+      "Bash(dir \"C:\\\\Users\\\\michael\\\\Downloads\\\\firebase-unity-sdk-13.12.0\" /b)",
+      "Bash(find \"C:\\\\Users\\\\michael\\\\Downloads\\\\firebase-unity-sdk-13.12.0\\\\release_build_files\" -name \"*.unitypackage\" 2>/dev/null | head -20)"
+    ]
+  }
+}
