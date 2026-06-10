@@ -18,8 +18,8 @@ namespace ArExperience.Editor
 {
     public class ExperiencePublisher : EditorWindow
     {
-        // Model
-        GameObject modelPrefab;
+        // Scene
+        SceneAsset experienceScene;
         string experienceName = "";
         string experienceDescription = "";
         string addressableKey = "";
@@ -93,11 +93,12 @@ namespace ArExperience.Editor
 
             GUILayout.Space(8);
 
-            // Section 1 — Model
-            GUILayout.Label("1. Modelo 3D (Prefab)", EditorStyles.boldLabel);
-            modelPrefab = (GameObject)EditorGUILayout.ObjectField("Prefab", modelPrefab, typeof(GameObject), false);
-            if (modelPrefab != null && string.IsNullOrEmpty(experienceName))
-                experienceName = modelPrefab.name;
+            // Section 1 — Scene
+            GUILayout.Label("1. Escena de la Experiencia", EditorStyles.boldLabel);
+            experienceScene = (SceneAsset)EditorGUILayout.ObjectField("Escena (.unity)", experienceScene, typeof(SceneAsset), false);
+            EditorGUILayout.HelpBox("Arrastra una escena que contenga todos los objetos, animaciones y sonidos de la experiencia. Se cargará de forma aditiva sobre el marcador AR.", MessageType.None);
+            if (experienceScene != null && string.IsNullOrEmpty(experienceName))
+                experienceName = experienceScene.name;
 
             GUILayout.Space(8);
 
@@ -144,7 +145,7 @@ namespace ArExperience.Editor
             GUILayout.Space(16);
 
             bool canPublish = firebaseReady
-                && modelPrefab != null
+                && experienceScene != null
                 && !string.IsNullOrEmpty(experienceName)
                 && !string.IsNullOrEmpty(experienceDescription)
                 && !string.IsNullOrEmpty(githubToken)
@@ -184,32 +185,17 @@ namespace ArExperience.Editor
 
             try
             {
-                // ── Step 1: Prepare prefab ──
-                SetStatus("Paso 1/5: Preparando prefab...", MessageType.Info);
+                // ── Step 1: Validate scene asset ──
+                SetStatus("Paso 1/5: Validando escena...", MessageType.Info);
 
-                string prefabPath = AssetDatabase.GetAssetPath(modelPrefab);
-                if (string.IsNullOrEmpty(prefabPath))
+                string scenePath = AssetDatabase.GetAssetPath(experienceScene);
+                if (string.IsNullOrEmpty(scenePath) || !scenePath.EndsWith(".unity"))
                 {
-                    SetStatus("Error: el objeto no es un asset del proyecto.", MessageType.Error);
+                    SetStatus("Error: selecciona un asset de escena (.unity) válido.", MessageType.Error);
                     return;
                 }
 
-                if (!prefabPath.EndsWith(".prefab"))
-                {
-                    if (!AssetDatabase.IsValidFolder("Assets/Prefabs"))
-                        AssetDatabase.CreateFolder("Assets", "Prefabs");
-                    if (!AssetDatabase.IsValidFolder("Assets/Prefabs/Experiences"))
-                        AssetDatabase.CreateFolder("Assets/Prefabs", "Experiences");
-
-                    string newPath = $"Assets/Prefabs/Experiences/{addressableKey}.prefab";
-                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(modelPrefab);
-                    PrefabUtility.SaveAsPrefabAsset(inst, newPath);
-                    DestroyImmediate(inst);
-                    AssetDatabase.Refresh();
-                    prefabPath = newPath;
-                }
-
-                // ── Step 2: Mark as Addressable ──
+                // ── Step 2: Mark scene as Addressable ──
                 SetStatus("Paso 2/5: Configurando Addressable...", MessageType.Info);
 
                 var settings = AddressableAssetSettingsDefaultObject.Settings;
@@ -231,7 +217,9 @@ namespace ArExperience.Editor
                     schema.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackSeparately;
                 }
 
-                string guid = AssetDatabase.AssetPathToGUID(prefabPath);
+                // Ensure the scene is NOT also in Build Settings as part of the player build
+                // (Addressable scenes are loaded on demand, not baked into the app).
+                string guid = AssetDatabase.AssetPathToGUID(scenePath);
                 var entry = settings.CreateOrMoveEntry(guid, group);
                 entry.address = addressableKey;
                 settings.SetDirty(AddressableAssetSettings.ModificationEvent.EntryMoved, entry, true);
@@ -334,7 +322,7 @@ namespace ArExperience.Editor
                     $"Haz clic en el botón del código para copiarlo.",
                     MessageType.Info);
 
-                modelPrefab = null;
+                experienceScene = null;
                 experienceName = "";
                 experienceDescription = "";
                 addressableKey = "";

@@ -3,6 +3,8 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceProviders;
+using UnityEngine.SceneManagement;
 
 namespace ArExperience.Experiences
 {
@@ -77,6 +79,31 @@ namespace ArExperience.Experiences
 
             string error = handle.OperationException?.Message ?? "Error al cargar asset";
             throw new Exception($"Addressables load failed for '{addressableKey}': {error}");
+        }
+
+        /// <summary>
+        /// Loads an Addressable scene additively. Used for full experience scenes
+        /// (environment, models, animations, etc.) instead of a single prefab.
+        /// </summary>
+        public async Task<SceneInstance> LoadScene(string addressableKey)
+        {
+            var handle = Addressables.LoadSceneAsync(addressableKey, LoadSceneMode.Additive);
+            await handle.Task;
+
+            if (handle.Status == AsyncOperationStatus.Succeeded)
+                return handle.Result;
+
+            string error = handle.OperationException?.Message ?? "Error al cargar escena";
+            throw new Exception($"Addressables scene load failed for '{addressableKey}': {error}");
+        }
+
+        /// <summary>
+        /// Unloads a previously loaded Addressable scene.
+        /// </summary>
+        public async Task UnloadScene(SceneInstance sceneInstance)
+        {
+            var handle = Addressables.UnloadSceneAsync(sceneInstance);
+            await handle.Task;
         }
     }
 }

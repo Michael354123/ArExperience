@@ -1,10 +1,11 @@
 using UnityEngine;
+using UnityEngine.ResourceManagement.ResourceProviders;
 using ArExperience.Models;
 
 namespace ArExperience.AR
 {
     /// <summary>
-    /// Manages the Vuforia lifecycle and bridges loaded experience prefabs
+    /// Manages the Vuforia lifecycle and bridges loaded experience scenes
     /// with the active Image Target in the AR scene.
     /// Vuforia is initialized automatically when VuforiaBehaviour is present in the scene.
     /// </summary>
@@ -43,9 +44,9 @@ namespace ArExperience.AR
             Debug.Log("[VuforiaManager] AR Stopped.");
         }
 
-        public void LoadExperienceTarget(GameObject experiencePrefabInstance, ExperienceData data)
+        public void LoadExperienceScene(SceneInstance sceneInstance, ExperienceData data)
         {
-            TrackingManager.Instance.SetExperienceContent(experiencePrefabInstance, data);
+            TrackingManager.Instance.SetExperienceScene(sceneInstance, data);
             StartAR();
         }
     }

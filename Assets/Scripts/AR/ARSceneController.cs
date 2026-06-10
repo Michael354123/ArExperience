@@ -40,10 +40,14 @@ namespace ArExperience
                 _ = Experiences.ExperienceLoader.Instance.LoadExperience(PendingExperience);
         }
 
-        void GoBack()
+        async void GoBack()
         {
             if (VuforiaManager.Instance != null)
                 VuforiaManager.Instance.StopAR();
+
+            if (Experiences.ExperienceLoader.Instance != null)
+                await Experiences.ExperienceLoader.Instance.UnloadCurrentExperience();
+
             PendingExperience = null;
             NavigationState.TargetPanel = returnPanel;
             SceneManager.LoadScene(returnScene);
